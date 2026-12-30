@@ -5,121 +5,31 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Calendar</title>
     <style>
-        /* Global Styles */
-        html {
-            font-family: sans-serif;
-            font-size: 15px;
-            line-height: 1.4;
-            color: #444;
-        }
-
-        body {
-            margin: 0;
-            background: #504f4f;
-            font-size: 1em;
-        }
-
-        .wrapper {
-            margin: 15px auto;
-            max-width: 1100px;
-        }
-
-        /* Calendar Styles */
-        .container-calendar {
-            background: #ffffff;
-            padding: 15px;
-            max-width: 475px;
-            margin: 0 auto;
-            overflow: auto;
-        }
-
-        .button-container-calendar button {
-            cursor: pointer;
-            display: inline-block;
-            zoom: 1;
-            background: #00a2b7;
-            color: #fff;
-            border: 1px solid #0aa2b5;
-            border-radius: 4px;
-            padding: 5px 10px;
-        }
-
-        .table-calendar {
-            border-collapse: collapse;
-            width: 100%;
-        }
-
-        .table-calendar td, .table-calendar th {
-            padding: 5px;
-            border: 1px solid #e2e2e2;
-            text-align: center;
-            vertical-align: top;
-        }
-
-        .date-picker.selected {
-            font-weight: bold;
-            outline: 1px dashed #00BCD4;
-        }
-
-        .date-picker.selected span {
-            border-bottom: 2px solid currentColor;
-        }
-
-        /* Sunday */
-        .date-picker:nth-child(1) {
-            color: red;
-        }
-
-        /* Friday */
-        .date-picker:nth-child(6) {
-            color: green;
-        }
-
-        #monthAndYear {
-            text-align: center;
-            margin-top: 0;
-        }
-
-        .button-container-calendar {
-            position: relative;
-            margin-bottom: 1em;
-            overflow: hidden;
-            clear: both;
-        }
-
-        #previous {
-            float: left;
-        }
-
-        #next {
-            float: right;
-        }
-
-        .footer-container-calendar {
-            margin-top: 1em;
-            border-top: 1px solid #dadada;
-            padding: 10px 0;
-        }
-
-        .footer-container-calendar select {
-            cursor: pointer;
-            display: inline-block;
-            zoom: 1;
-            background: #ffffff;
-            color: #585858;
-            border: 1px solid #bfc5c5;
-            border-radius: 3px;
-            padding: 5px 1em;
-        }
-    </style>
+:root{--bg:#f1f5f9;--card:#fff;--text:#1e293b;--line:#e2e8f0;--accent:#6366f1}
+@media(prefers-color-scheme:dark){:root{--bg:#0f172a;--card:#1e293b;--text:#e2e8f0;--line:#334155;--accent:#818cf8}}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;display:grid;place-items:center;padding:16px;font:16px/1.4 system-ui,sans-serif;background:var(--bg);color:var(--text)}
+.wrapper{width:100%;max-width:440px}
+.container-calendar{background:var(--card);padding:20px;border-radius:20px;box-shadow:0 12px 32px rgba(0,0,0,.18)}
+#monthAndYear{text-align:center;margin:0 0 12px;font-size:22px}
+.button-container-calendar{display:flex;justify-content:space-between;margin-bottom:12px}
+button,select{font:inherit;cursor:pointer;border:1px solid var(--line);border-radius:10px;padding:6px 14px;background:var(--card);color:var(--text)}
+button:hover,select:hover{border-color:var(--accent)}
+.table-calendar{width:100%;border-collapse:collapse;table-layout:fixed}
+.table-calendar th,.table-calendar td{padding:9px 0;text-align:center;border-bottom:1px solid var(--line)}
+.date-picker:nth-child(1){color:#ef4444}.date-picker:nth-child(6){color:#10b981}
+.date-picker.selected{background:var(--accent);color:#fff;border-radius:10px;font-weight:700}
+.footer-container-calendar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:14px}
+</style>
 </head>
 <body>
 <div class="wrapper">
     <div class="container-calendar">
         <h3 id="monthAndYear"></h3>
         <div class="button-container-calendar">
-            <button id="previous" onclick="previous()">&#8249;</button>
-            <button id="next" onclick="next()">&#8250;</button>
+            <button id="previous" aria-label="Previous month" onclick="previous()">&#8249;</button>
+            <button type="button" onclick="goToday()">Today</button>
+            <button id="next" aria-label="Next month" onclick="next()">&#8250;</button>
         </div>
         <table class="table-calendar" id="calendar" data-lang="en">
             <thead id="thead-month"></thead>
@@ -211,6 +121,18 @@
         showCalendar(currentMonth, currentYear);
     }
 
+    function goToday() {
+        currentMonth = today.getMonth();
+        currentYear = today.getFullYear();
+        showCalendar(currentMonth, currentYear);
+    }
+
+    document.addEventListener("keydown", function (e) {
+        if (e.target.tagName === "SELECT") return;
+        if (e.key === "ArrowLeft") previous();
+        if (e.key === "ArrowRight") next();
+    });
+
     function jump() {
         currentYear = parseInt(selectYear.value);
         currentMonth = parseInt(selectMonth.value);
@@ -244,7 +166,7 @@
                     cell.setAttribute("data-year", year);
                     cell.setAttribute("data-month_name", months[month]);
                     cell.className = "date-picker";
-                    cell.innerHTML = "<span>" + date + "</span";
+                    cell.innerHTML = "<span>" + date + "</span>";
 
                     if (date === today.getDate() && year === today.getFullYear() && month === today.getMonth()) {
                         cell.className = "date-picker selected";
